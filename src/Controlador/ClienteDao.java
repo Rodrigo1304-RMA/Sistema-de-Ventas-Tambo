@@ -9,12 +9,16 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import Interfaces.IEliminable;
+import Interfaces.IListable;
+import Interfaces.IModificable;
+import Interfaces.IRegistrable;
 
 /**
  *
  * @author USUARIO
  */
-public class ClienteDao {
+public class ClienteDao implements IRegistrable<Cliente>, IListable<Cliente>, IModificable<Cliente>, IEliminable {
 
     // Antes: Conexion cn = new Conexion();
     Conexion cn = Conexion.getInstancia();
@@ -23,7 +27,8 @@ public class ClienteDao {
     ResultSet rs;
 
     //metodo registrar cliente
-    public boolean RegistrarCliente(Cliente cl){
+    @Override
+    public boolean registrar(Cliente cl){
         String sql = "INSERT INTO clientes (dni, nombre, telefono, direccion) VALUES (?,?,?,?)";
         try {
             con = cn.getConnection();
@@ -47,8 +52,9 @@ public class ClienteDao {
     }
 
     //aqui se crea el metodo listar cliente
-    public List ListarCliente(){
-        List<Cliente> ListaCl = new ArrayList();
+    @Override
+    public List<Cliente> listar(){
+        List<Cliente> ListaCl = new ArrayList<>();
         String sql = "SELECT * FROM clientes";
         try {
             con = cn.getConnection();
@@ -70,7 +76,8 @@ public class ClienteDao {
     }
 
     //metodo para eliminar el cliente la cual recibe como parametro el id
-    public boolean EliminarCliente(int id){
+    @Override
+    public boolean eliminar(int id){
         String sql = "DELETE FROM clientes WHERE id = ?";
         try {
             con = cn.getConnection(); // ajuste: abrir la conexión
@@ -90,7 +97,8 @@ public class ClienteDao {
         }
     }
 
-    public boolean ModificarCliente(Cliente cl){ //define una consulta SQL para actualizar la información de un cliente en la tabla cliente basandose en su id
+    @Override
+    public boolean modificar(Cliente cl){ //define una consulta SQL para actualizar la información de un cliente en la tabla cliente basandose en su id
         String sql = "UPDATE clientes SET dni=?, nombre=?, telefono=?, direccion=? WHERE id=?";
         try {
             con = cn.getConnection(); // ajuste: abrir la conexión

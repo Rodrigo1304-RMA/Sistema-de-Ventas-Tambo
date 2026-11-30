@@ -4,41 +4,27 @@ package Controlador;
 import Conexion.Conexion;
 import Modelo.Detalle;
 import Modelo.Venta;
-import com.itextpdf.text.BaseColor;
-import com.itextpdf.text.Chunk;
-import com.itextpdf.text.Document;
-import com.itextpdf.text.DocumentException;
-import com.itextpdf.text.Element;
-import com.itextpdf.text.Font;
-import com.itextpdf.text.Image;
-import com.itextpdf.text.Paragraph;
-import com.itextpdf.text.Phrase;
-import com.itextpdf.text.Rectangle;
-import com.itextpdf.text.pdf.PdfPCell;
-import com.itextpdf.text.pdf.PdfPTable;
-import com.itextpdf.text.pdf.PdfWriter;
-import java.awt.Desktop;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import javax.swing.filechooser.FileSystemView;
+import Interfaces.IVentaRepositorio;
+import Modelo.Cliente;
+import Modelo.Comprobante;
+import Modelo.Config;
+import Modelo.LineaComprobante;
 
-public class VentaDao {
+public class VentaDao implements IVentaRepositorio {
     Connection con;
     // Antes: Conexion cn = new Conexion();
     Conexion cn = Conexion.getInstancia();
     PreparedStatement ps;
     ResultSet rs;
     int r;
-
+    
+    @Override
     public int IdVenta(){
         int id = 0;
         String sql = "SELECT MAX(id) FROM ventas";
@@ -54,7 +40,8 @@ public class VentaDao {
         }
         return id;
     }
-
+    
+    @Override
     public int RegistrarVenta(Venta v){ //recibe una instancia de venta (modelo)
         String sql = "INSERT INTO ventas (cliente, vendedor, total, fecha) VALUES (?,?,?,?)";
         try {
@@ -76,7 +63,8 @@ public class VentaDao {
         }
         return r;
     }
-
+    
+    @Override
     public int RegistrarDetalle(Detalle Dv){
         String sql = "INSERT INTO detalle (id_pro, cantidad, precio, id_venta) VALUES (?,?,?,?)";
         try {
@@ -98,7 +86,8 @@ public class VentaDao {
         }
         return r;
     }
-
+    
+    @Override
     public boolean ActualizarStock(int cant, int id){
         String sql = "UPDATE productos SET stock = ? WHERE id = ?";
         try {
@@ -156,151 +145,53 @@ public class VentaDao {
         return cl;
     }
 
-    public void pdfV(int idventa, int Cliente, double total, String usuario) {
+        // Reemplaza a pdfV: solo LEE de la BD y entrega los datos (ya no dibuja el PDF)
+    @Override
+    public Comprobante ObtenerComprobante(int idVenta) {
+        Venta venta = BuscarVenta(idVenta);
+        Config empresa = new Config();
+        Cliente cliente = null;
+        List<LineaComprobante> lineas = new ArrayList<>();
         try {
-            Date date = new Date(); //instancia de la clase Date
-            FileOutputStream archivo; // variable de tipo "flujo de salida de archivos"
-            String url = FileSystemView.getFileSystemView().getDefaultDirectory().getPath();
-            File salida = new File(url + "venta.pdf");
-            archivo = new FileOutputStream(salida);
-            Document doc = new Document(); //instancia de un Documento nuevo
-            PdfWriter.getInstance(doc, archivo); //clase que escribe contenido en un documento PDF
-            doc.open(); //abre el documento para que se pueda añadir elementos
-            Image img = Image.getInstance(getClass().getResource("/Img/logo2.png"));
-            //Fecha
-            Paragraph fecha = new Paragraph();
-            Font negrita = new Font(Font.FontFamily.TIMES_ROMAN, 12, Font.BOLD, BaseColor.BLUE);
-            fecha.add(Chunk.NEWLINE);
-            fecha.add("Vendedor: " + usuario + "\nID Venta: " + idventa + "\nFecha: "
-                    + new SimpleDateFormat("dd/MM/yyyy").format(date) + "\n\n");
-            //Tabla de encabezado con informacion de la empresa
-            PdfPTable Encabezado = new PdfPTable(4); //SE CREA UNA TABLA ENCABEZADO CON 4 COLUMNAS
-            Encabezado.setWidthPercentage(100);
-            Encabezado.getDefaultCell().setBorder(0);
-            float[] columnWidthsEncabezado = new float[]{20f, 30f, 70f, 40f};
-            Encabezado.setWidths(columnWidthsEncabezado);
-            Encabezado.setHorizontalAlignment(Element.ALIGN_LEFT);
-            Encabezado.addCell(img);
-            Encabezado.addCell("");
-            //info empresa
-            String config = "SELECT * FROM config";
-            String mensaje = ""; //como solo existe una config solo habra una fila
-            try {
-                con = cn.getConnection();
-                ps = con.prepareStatement(config);
-                rs = ps.executeQuery();
-                if (rs.next()) {
-                    mensaje = rs.getString("mensaje");
-                    Encabezado.addCell("Ruc:    " + rs.getString("ruc") + "\nNombre: " + rs.getString("nombre") + "\nTeléfono: " + rs.getString("telefono") + "\nDirección: " + rs.getString("direccion") + "\n\n");
-                }
-            } catch (SQLException e) {
-                System.out.println(e.toString());
+            con = cn.getConnection();
+
+            ps = con.prepareStatement("SELECT * FROM config");
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                empresa.setRuc(rs.getString("ruc"));
+                empresa.setNombre(rs.getString("nombre"));
+                empresa.setTelefono(rs.getString("telefono"));
+                empresa.setDireccion(rs.getString("direccion"));
+                empresa.setMensaje(rs.getString("mensaje"));
             }
-            //
-            Encabezado.addCell(fecha);
-            doc.add(Encabezado); //AQUI RECIEN SE AÑADE AL DOCUMENTO LA TABLA ENCABEZADO
-            //cliente
-            Paragraph cli = new Paragraph();
-            cli.add(Chunk.NEWLINE);
-            cli.add("DATOS DEL CLIENTE" + "\n\n");
-            doc.add(cli);
 
-            PdfPTable proveedor = new PdfPTable(3); //CREA UNA TABLA CON 3 COLUMNAS
-            proveedor.setWidthPercentage(100);
-            proveedor.getDefaultCell().setBorder(0);
-            float[] columnWidthsCliente = new float[]{50f, 25f, 25f};
-            proveedor.setWidths(columnWidthsCliente);
-            proveedor.setHorizontalAlignment(Element.ALIGN_LEFT);
-            PdfPCell cliNom = new PdfPCell(new Phrase("Nombre", negrita));
-            PdfPCell cliTel = new PdfPCell(new Phrase("Télefono", negrita));
-            PdfPCell cliDir = new PdfPCell(new Phrase("Dirección", negrita));
-            cliNom.setBorder(Rectangle.NO_BORDER);
-            cliTel.setBorder(Rectangle.NO_BORDER);
-            cliDir.setBorder(Rectangle.NO_BORDER);
-            proveedor.addCell(cliNom);
-            proveedor.addCell(cliTel);
-            proveedor.addCell(cliDir);
-            String prove = "SELECT * FROM clientes WHERE id = ?"; //Consulta que solo extrae una fila a traves de su Id
-            try {
-                ps = con.prepareStatement(prove);
-                ps.setInt(1, Cliente);
-                rs = ps.executeQuery();
-                if (rs.next()) {
-                    proveedor.addCell(rs.getString("nombre"));
-                    proveedor.addCell(rs.getString("telefono"));
-                    proveedor.addCell(rs.getString("direccion") + "\n\n");
-                } else {
-                    proveedor.addCell("Publico en General");
-                    proveedor.addCell("S/N");
-                    proveedor.addCell("S/N" + "\n\n");
-                }
-
-            } catch (SQLException e) {
-                System.out.println(e.toString());
+            ps = con.prepareStatement("SELECT * FROM clientes WHERE id = ?");
+            ps.setInt(1, venta.getCliente());
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                cliente = new Cliente();
+                cliente.setNombre(rs.getString("nombre"));
+                cliente.setTelefono(rs.getString("telefono"));
+                cliente.setDireccion(rs.getString("direccion"));
             }
-            doc.add(proveedor); //AÑADE la tabla ya con los DATOS AL DOCUMENTO
 
-            PdfPTable tabla = new PdfPTable(4); //tabla principal con 4 columnas
-            tabla.setWidthPercentage(100);
-            tabla.getDefaultCell().setBorder(0);
-            float[] columnWidths = new float[]{10f, 50f, 15f, 15f};
-            tabla.setWidths(columnWidths);
-            tabla.setHorizontalAlignment(Element.ALIGN_LEFT);
-            PdfPCell c1 = new PdfPCell(new Phrase("Cant.", negrita));
-            PdfPCell c2 = new PdfPCell(new Phrase("Descripción.", negrita));
-            PdfPCell c3 = new PdfPCell(new Phrase("P. unt.", negrita));
-            PdfPCell c4 = new PdfPCell(new Phrase("P. Total", negrita));
-            c1.setBorder(Rectangle.NO_BORDER);
-            c2.setBorder(Rectangle.NO_BORDER);
-            c3.setBorder(Rectangle.NO_BORDER);
-            c4.setBorder(Rectangle.NO_BORDER);
-            c1.setBackgroundColor(BaseColor.LIGHT_GRAY);
-            c2.setBackgroundColor(BaseColor.LIGHT_GRAY);
-            c3.setBackgroundColor(BaseColor.LIGHT_GRAY);
-            c4.setBackgroundColor(BaseColor.LIGHT_GRAY);
-            tabla.addCell(c1);
-            tabla.addCell(c2);
-            tabla.addCell(c3);
-            tabla.addCell(c4);
-            String product = "SELECT d.id, d.id_pro,d.id_venta, d.precio, d.cantidad, p.id, p.nombre FROM detalle d INNER JOIN productos p ON d.id_pro = p.id WHERE d.id_venta = ?";
-            try {
-                ps = con.prepareStatement(product);
-                ps.setInt(1, idventa);
-                rs = ps.executeQuery();
-                while (rs.next()) {
-                    double subTotal = rs.getInt("cantidad") * rs.getDouble("precio");
-                    tabla.addCell(rs.getString("cantidad"));
-                    tabla.addCell(rs.getString("nombre"));
-                    tabla.addCell(rs.getString("precio"));
-                    tabla.addCell(String.valueOf(subTotal));
-                }
-
-            } catch (SQLException e) {
-                System.out.println(e.toString());
+            ps = con.prepareStatement("SELECT d.cantidad, d.precio, p.nombre FROM detalle d "
+                    + "INNER JOIN productos p ON d.id_pro = p.id WHERE d.id_venta = ?");
+            ps.setInt(1, idVenta);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                lineas.add(new LineaComprobante(rs.getInt("cantidad"), rs.getString("nombre"), rs.getDouble("precio")));
             }
-            doc.add(tabla); //SE AÑADE LA TABLA PRINCIPAL (RESUMEN DE VENTA) AL DOCUMENTO PDF
-            Paragraph info = new Paragraph();
-            info.add(Chunk.NEWLINE);
-            info.add("Total S/: " + total);
-            info.setAlignment(Element.ALIGN_RIGHT);
-            doc.add(info);
-            Paragraph firma = new Paragraph();
-            firma.add(Chunk.NEWLINE);
-            //firma.add("Cancelacion \n\n");
-            //firma.add("------------------------------------\n");
-            //firma.add("Firma \n");
-            //firma.setAlignment(Element.ALIGN_CENTER);
-            doc.add(firma);
-            Paragraph gr = new Paragraph();
-            gr.add(Chunk.NEWLINE);
-            gr.add(mensaje); //proviene de la tabla config
-            gr.setAlignment(Element.ALIGN_CENTER);
-            doc.add(gr);
-            doc.close(); //se cierra el documento
-            archivo.close();
-            Desktop.getDesktop().open(salida);
-        } catch (DocumentException | IOException e) {
+        } catch (SQLException e) {
             System.out.println(e.toString());
+        } finally {
+            try {
+                if (con != null) con.close();
+            } catch (SQLException e) {
+                System.out.println(e.toString());
+            }
         }
+        return new Comprobante(venta.getId(), venta.getVendedor(), venta.getFecha(),
+                venta.getTotal(), empresa, cliente, lineas);
     }
 }

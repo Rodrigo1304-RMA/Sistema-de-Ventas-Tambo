@@ -4,8 +4,10 @@ import Conexion.Conexion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import Interfaces.IEliminable;
 
-public class UsuarioDao {
+
+public class UsuarioDao implements IEliminable {
 
     // Antes: Conexion cn = new Conexion();
     Conexion cn = Conexion.getInstancia();
@@ -15,7 +17,8 @@ public class UsuarioDao {
         return Conexion.getInstancia().getConnection();
     }
 
-    public boolean EliminarUsuario(int id) {
+    @Override
+    public boolean eliminar(int id) {
         String sql = "DELETE FROM usuarios WHERE id = ?";
 
         try (Connection con = obtenerConexion();

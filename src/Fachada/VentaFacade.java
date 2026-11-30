@@ -2,19 +2,31 @@ package Fachada;
 
 import Controlador.ProductosDao;
 import Controlador.VentaDao;
+import Interfaces.IGeneradorComprobante;
+import Interfaces.IProductoConsulta;
+import Interfaces.IVentaRepositorio;
 import Modelo.Detalle;
 import Modelo.Productos;
 import Modelo.Venta;
+import Servicio.GeneradorComprobantePDF;
 import javax.swing.JTable;
 
 public class VentaFacade {
 
-    private final VentaDao ventaDao;
-    private final ProductosDao productosDao;
+    private final IVentaRepositorio ventaRepo;
+    private final IProductoConsulta productos;
+    private final IGeneradorComprobante generador;
 
+    // DIP: la fachada recibe abstracciones, no clases concretas
+    public VentaFacade(IVentaRepositorio ventaRepo, IProductoConsulta productos, IGeneradorComprobante generador) {
+        this.ventaRepo = ventaRepo;
+        this.productos = productos;
+        this.generador = generador;
+    }
+
+    // Configuración por defecto: así Sistema.java sigue usando new VentaFacade()
     public VentaFacade() {
-        this.ventaDao = new VentaDao();
-        this.productosDao = new ProductosDao();
+        this(new VentaDao(), new ProductosDao(), new GeneradorComprobantePDF());
     }
 
     public void procesarVenta(int idCliente, String vendedor, double totalPagar, String fecha, JTable tablaVenta) {
@@ -23,9 +35,9 @@ public class VentaFacade {
         venta.setVendedor(vendedor);
         venta.setTotal(totalPagar);
         venta.setFecha(fecha);
-        ventaDao.RegistrarVenta(venta);
+        ventaRepo.RegistrarVenta(venta);
 
-        int idVenta = ventaDao.IdVenta();
+        int idVenta = ventaRepo.IdVenta();
         Detalle detalle = new Detalle();
 
         for (int i = 0; i < tablaVenta.getRowCount(); i++) {
@@ -37,13 +49,17 @@ public class VentaFacade {
             detalle.setCantidad(cantidad);
             detalle.setPrecio(precio);
             detalle.setId(idVenta);
-            ventaDao.RegistrarDetalle(detalle);
+            ventaRepo.RegistrarDetalle(detalle);
 
-            Productos producto = productosDao.BuscarId(idProducto);
+            Productos producto = productos.BuscarId(idProducto);
             int stockActual = producto.getStock() - cantidad;
-            ventaDao.ActualizarStock(stockActual, idProducto);
+            ventaRepo.ActualizarStock(stockActual, idProducto);
         }
 
-        ventaDao.pdfV(idVenta, idCliente, totalPagar, vendedor);
+        imprimirComprobante(idVenta);
+    }
+
+    public boolean imprimirComprobante(int idVenta) {
+        return generador.generar(ventaRepo.ObtenerComprobante(idVenta));
     }
 }

@@ -11,8 +11,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import Interfaces.IProductoConsulta;
 
-public class ProductosDao {
+public class ProductosDao implements IProductoConsulta {
     Connection con;
     // Antes: Conexion cn = new Conexion();
     Conexion cn = Conexion.getInstancia();
@@ -157,6 +158,7 @@ public class ProductosDao {
         return producto;
     }
 
+    @Override
     public Productos BuscarId(int id){
         Productos pro = new Productos();
         String sql = "SELECT pr.id AS id_proveedor, pr.nombre AS nombre_proveedor, p.* FROM proveedor pr INNER JOIN productos p ON p.proveedor = pr.id WHERE p.id = ?";

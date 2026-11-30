@@ -86,7 +86,7 @@ public Sistema() {
         }
     }
     public void ListarCliente() { // EL METODO SE VA EJECUTAR QUE LE DEMOS CLICK EN EL BOTON CLIENTE
-        List<Cliente> ListarCl = client.ListarCliente(); //aqui llamamos al metodo listar cliente
+        List<Cliente> ListarCl = client.listar(); //aqui llamamos al metodo listar cliente
         modelo = (DefaultTableModel) TableCliente.getModel();
         Object[] ob = new Object[6];
         for (int i = 0; i < ListarCl.size(); i++) {
@@ -102,7 +102,7 @@ public Sistema() {
     }
 
     public void ListarProveedor() {
-        List<Proveedor> ListarPr = PrDao.ListarProveedor();
+        List<Proveedor> ListarPr = PrDao.listar();
         modelo = (DefaultTableModel) TableProveedor.getModel();
         Object[] ob = new Object[5];
         for (int i = 0; i < ListarPr.size(); i++) {
@@ -1439,8 +1439,7 @@ public Sistema() {
         if(txtIdVenta.getText().equals("")){
             JOptionPane.showMessageDialog(null, "Selecciona una fila");
         }else{
-            v = Vdao.BuscarVenta(Integer.parseInt(txtIdVenta.getText())); //de la estructura que ya tiene ahi solo le mete
-            Vdao.pdfV(v.getId(), v.getCliente(), v.getTotal(), v.getVendedor()); //los datos de cierta Venta
+            ventaFacade.imprimirComprobante(Integer.parseInt(txtIdVenta.getText()));
         }
     }//GEN-LAST:event_btnPdfVentasActionPerformed
 
@@ -1571,7 +1570,7 @@ public Sistema() {
             int pregunta = JOptionPane.showConfirmDialog(null, "Esta seguro de eliminar");
             if (pregunta == 0) {
                 int id = Integer.parseInt(txtIdProveedor.getText());
-                PrDao.EliminarProveedor(id);
+                PrDao.eliminar(id);
                 LimpiarTable();//Aqui se usa el metodo limpiar la cual se creo al final de codigo general 
                 ListarProveedor(); 
                 LimpiarProveedor();
@@ -1600,7 +1599,7 @@ public Sistema() {
                 pr.setTelefono(txtTelefonoProveedor.getText());
                 pr.setDireccion(txtDireccionProveedor.getText());
                 pr.setId(Integer.parseInt(txtIdProveedor.getText()));
-                PrDao.ModificarProveedor(pr);//aqui se llama al meotdo modificar proveedor
+                PrDao.modificar(pr);//aqui se llama al meotdo modificar proveedor
                 JOptionPane.showMessageDialog(null, "Proveedor Modificado");
                 LimpiarTable();
                 ListarProveedor();
@@ -1619,7 +1618,7 @@ public Sistema() {
             pr.setNombre(txtNombreproveedor.getText());
             pr.setTelefono(txtTelefonoProveedor.getText());
             pr.setDireccion(txtDireccionProveedor.getText());
-            PrDao.RegistrarProveedor(pr);// usamos el metodo instanciar provedor y le pasamos el pr
+            PrDao.registrar(pr);// usamos el metodo instanciar provedor y le pasamos el pr
             JOptionPane.showMessageDialog(null, "Proveedor Registrado");
             LimpiarTable();
             ListarProveedor();
@@ -1659,7 +1658,7 @@ public Sistema() {
             int pregunta = JOptionPane.showConfirmDialog(null, "Esta seguro de eliminar");
             if (pregunta == 0) {
                 int id = Integer.parseInt(txtIdCliente.getText());
-                client.EliminarCliente(id);
+                client.eliminar(id);
                 LimpiarTable();
                 LimpiarCliente();
                 ListarCliente();
@@ -1679,7 +1678,7 @@ public Sistema() {
                 cl.setTelefono(txtTelefonoCliente.getText());
                 cl.setDireccion(txtDirecionCliente.getText());
                 cl.setId(Integer.parseInt(txtIdCliente.getText()));
-                client.ModificarCliente(cl);
+                client.modificar(cl);
                 JOptionPane.showMessageDialog(null, "Cliente Modificado");
                 LimpiarTable();
                 LimpiarCliente();
@@ -1697,7 +1696,7 @@ public Sistema() {
             cl.setNombre(txtNombreCliente.getText());
             cl.setTelefono(txtTelefonoCliente.getText());
             cl.setDireccion(txtDirecionCliente.getText());
-            client.RegistrarCliente(cl); // AQUI se LLama al metodo registrar cliente
+            client.registrar(cl); // AQUI se LLama al metodo registrar cliente
             JOptionPane.showMessageDialog(null, "Cliente Registrado");
             LimpiarTable();
             LimpiarCliente();
@@ -1959,7 +1958,7 @@ if (!"".equals(txtidusuario.getText())) {
                 int pregunta = JOptionPane.showConfirmDialog(null, "¿Está seguro de eliminar?");
 
                 if (pregunta == 0) {
-                    if (userdao.EliminarUsuario(id)) {
+                    if (userdao.eliminar(id)) {
                         JOptionPane.showMessageDialog(null, "Usuario eliminado exitosamente");
                         btneliminaru.setEnabled(false);
                         LimpiarUsuarios();
@@ -2261,8 +2260,7 @@ if (!"".equals(txtidusuario.getText())) {
             Vdao.RegistrarDetalle(Dv); //recibe los datos de la instancia Dv y lo inserta a la tabla detalle (en la DB)
             //tambien recordar que totalApagar ya ha sido actualizada gracias al metodo totalapagar();
         }//ojo que total a pagar de lo que valia 0.00 , hay un metodo que lo renueva con el total a pagar final
-        int cliente = Integer.parseInt(txtIdCV.getText()); //creo q captura el id cliente
-        Vdao.pdfV(id, cliente, Totalpagar, LabelVendedor.getText()); //GENERA EL PDF con los datos pasados como argumento
+        ventaFacade.imprimirComprobante(id);
     }
 
     private void ActualizarStock() {
@@ -2295,7 +2293,7 @@ if (!"".equals(txtidusuario.getText())) {
         txtPass.setText("");
     }
     private void llenarProveedor(){ //METODO PARA RELLENAR EL JCOMBOBOX
-        List<Proveedor> lista = PrDao.ListarProveedor();
+        List<Proveedor> lista = PrDao.listar();
         for (int i = 0; i < lista.size(); i++) { //se recorre la lista de proveedores
             int id = lista.get(i).getId(); //Se captura el id 
             String nombre = lista.get(i).getNombre(); // se captura el nombre

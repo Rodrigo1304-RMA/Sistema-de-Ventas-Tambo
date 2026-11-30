@@ -9,15 +9,20 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import Interfaces.IEliminable;
+import Interfaces.IListable;
+import Interfaces.IModificable;
+import Interfaces.IRegistrable;
 
-public class ProveedorDao {
+public class ProveedorDao implements IRegistrable<Proveedor>, IListable<Proveedor>, IModificable<Proveedor>, IEliminable {
     Connection con;
     // Antes: Conexion cn = new Conexion();
     Conexion cn = Conexion.getInstancia();
     PreparedStatement ps;
     ResultSet rs;
 
-    public boolean RegistrarProveedor(Proveedor pr){
+    @Override
+    public boolean registrar(Proveedor pr){
         String sql = "INSERT INTO proveedor(ruc, nombre, telefono, direccion) VALUES (?,?,?,?)";
         try {
             con = cn.getConnection();
@@ -40,8 +45,9 @@ public class ProveedorDao {
         }
     }
 
-    public List ListarProveedor(){
-        List<Proveedor> Listapr = new ArrayList();
+    @Override
+    public List<Proveedor> listar(){
+    List<Proveedor> Listapr = new ArrayList<>();
         String sql = "SELECT * FROM proveedor";
         try {
             con = cn.getConnection();
@@ -62,7 +68,8 @@ public class ProveedorDao {
         return Listapr;
     }
 
-    public boolean EliminarProveedor(int id){
+    @Override
+    public boolean eliminar(int id){
         String sql = "DELETE FROM proveedor WHERE id = ? ";
         try {
             con = cn.getConnection();
@@ -82,7 +89,8 @@ public class ProveedorDao {
         }
     }
 
-    public boolean ModificarProveedor(Proveedor pr){
+    @Override
+    public boolean modificar(Proveedor pr){
         String sql = "UPDATE proveedor SET ruc=?, nombre=?, telefono=?, direccion=? WHERE id=?";
         try {
             con = cn.getConnection();
