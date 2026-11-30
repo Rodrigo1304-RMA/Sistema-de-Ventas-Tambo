@@ -2,6 +2,7 @@ package Fachada;
 
 import Controlador.ProductosDao;
 import Controlador.VentaDao;
+import Interfaces.IEmisorComprobante;
 import Interfaces.IGeneradorComprobante;
 import Interfaces.IProductoConsulta;
 import Interfaces.IVentaRepositorio;
@@ -11,7 +12,7 @@ import Modelo.Venta;
 import Servicio.GeneradorComprobantePDF;
 import javax.swing.JTable;
 
-public class VentaFacade {
+public class VentaFacade implements IEmisorComprobante {
 
     private final IVentaRepositorio ventaRepo;
     private final IProductoConsulta productos;
@@ -59,6 +60,7 @@ public class VentaFacade {
         imprimirComprobante(idVenta);
     }
 
+    @Override
     public boolean imprimirComprobante(int idVenta) {
         return generador.generar(ventaRepo.ObtenerComprobante(idVenta));
     }

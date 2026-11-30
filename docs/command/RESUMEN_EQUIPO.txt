@@ -1,0 +1,66 @@
+COMMAND PARA REIMPRESION DE COMPROBANTES
+
+Problema y comportamiento final
+El boton PDF llamaba directamente a la fachada. Ahora valida la fila seleccionada
+y su ID, construye una solicitud Command y la ejecuta mediante un Invoker.
+La generacion y actualizacion de venta.pdf fue confirmada por el estudiante
+en NetBeans con MySQL de XAMPP activo.
+
+Roles
+Client: Vista.Sistema valida y configura la solicitud.
+Command: Interfaces.IComando define boolean ejecutar().
+ConcreteCommand: Comando.ComandoGenerarComprobante conserva receptor e idVenta.
+Invoker: Controlador.InvocadorComando depende solo de IComando.
+Contrato del receptor: Interfaces.IEmisorComprobante.
+Receiver: Fachada.VentaFacade mantiene la consulta y generacion existentes.
+
+Flujo
+Sistema -> InvocadorComando -> ComandoGenerarComprobante -> VentaFacade
+        -> IVentaRepositorio e IGeneradorComprobante.
+
+Integracion
+Los cambios de VentaFacade se limitan a implementar el nuevo contrato.
+El evento PDF lee el ID de la fila seleccionada, contemplando ordenamiento,
+rechaza IDs invalidos e informa resultados false y excepciones inesperadas.
+El evento de clic en la tabla controla el espacio vacio y limpia la seleccion.
+No se modificaron los bloques generados por NetBeans ni Sistema.form.
+La reimpresion no registra otra venta ni modifica el stock.
+
+SOLID
+SRP: validar/presentar, encapsular, invocar y coordinar son responsabilidades distintas.
+OCP: se pueden incorporar otros IComando sin cambiar InvocadorComando.
+DIP e ISP: comando e Invoker utilizan contratos pequenos y especificos.
+Sistema sigue conociendo el comando concreto porque actua como Client.
+
+Pruebas
+test/Comando/PruebaComando.java es un main sencillo y no requiere JUnit.
+Verifica delegacion, configuracion sin ejecucion, resultados true/false,
+validaciones e integracion con VentaFacade usando repositorio y generador simulados.
+No abre MySQL ni crea PDF. Fallos de comprobacion producen AssertionError.
+En NetBeans: Paquetes de prueba > Comando > PruebaComando.java > Ejecutar archivo.
+Las pruebas de interfaz realizadas antes utilizaron los cuerpos de los eventos
+con JTable real y avisos simulados; no reemplazan la demostracion manual.
+
+Demostracion para el equipo
+1. Compilar y ejecutar en NetBeans con MySQL de XAMPP activo.
+2. Abrir Ventas y pulsar PDF sin seleccion: aparece el aviso.
+3. Seleccionar una venta y comparar su identificador y datos con el PDF.
+4. Cerrar el PDF y repetir con otra venta; venta.pdf se actualiza.
+5. Mostrar IComando, el comando concreto, el Invoker y la fachada.
+
+Limites
+La ejecucion es sincrona en Swing. No se implementaron undo, cola ni historial.
+La validacion comprueba formato y positividad del ID, no existencia concurrente.
+Los cambios no agregan transacciones ni corrigen limitaciones previas del DAO.
+venta.pdf conserva la ruta y politica de reemplazo del generador existente.
+
+Alcance de Git
+Commit local en feature/trabajo-local con fuentes, prueba y documentacion Command.
+Los cambios locales de nbproject/project.properties y AGENTS.md se dejan fuera
+del commit de Command. No se modifica main ni se ejecuta push o merge.
+
+Material para sustentacion
+UML_Command.png: diagrama para el informe.
+UML_Command.svg: version vectorial.
+UML_Command.puml: fuente editable de las relaciones UML.
+Guia_Exposicion_Command.html: guion, principios, preguntas y demostracion.

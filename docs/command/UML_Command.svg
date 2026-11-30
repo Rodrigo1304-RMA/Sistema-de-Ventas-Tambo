@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+<title id="title">UML de Command para reimpresión de comprobantes</title>
+<desc id="desc">Sistema configura un comando en InvocadorComando. ComandoGenerarComprobante implementa IComando y delega en IEmisorComprobante. VentaFacade implementa IEmisorComprobante.</desc>
+<rect width="1600" height="1040" fill="white"/>
+<text x="40" y="57" font-family="Arial,sans-serif" font-size="32" font-weight="bold" text-anchor="start" fill="#152536">Command en la reimpresión de comprobantes</text>
+<text x="40" y="93" font-family="Arial,sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#152536">Sistema de Ventas Tambo · UML de las clases y miembros relevantes</text>
+<polyline points="480,235 600,235" fill="none" stroke="#34495e" stroke-width="2"/>
+<polyline points="584.2035138859733,243.62965969487564 600,235 584.2035138859733,226.37034030512436" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="492" y="215" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#152536">usa 1</text>
+<polyline points="220,390 220,540" fill="none" stroke="#34495e" stroke-width="2"/>
+<polyline points="211.37034030512433,524.2035138859733 220,540 228.62965969487564,524.2035138859733" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="235" y="475" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#152536">usa 1</text>
+<polyline points="430,390 430,455 1160,455 1160,510" fill="none" stroke="#34495e" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1151.3703403051243,494.2035138859733 1160,510 1168.6296596948757,494.2035138859733" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="665" y="442" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">«create» configura receptor e idVenta</text>
+<polyline points="1030,235 1140,235" fill="none" stroke="#34495e" stroke-width="2"/>
+<polyline points="1124.2035138859733,243.62965969487564 1140,235 1124.2035138859733,226.37034030512436" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="1040" y="212" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#152536">0..1</text>
+<polyline points="1320,510 1320,325" fill="none" stroke="#34495e" stroke-width="2" stroke-dasharray="8 6"/>
+<polygon points="1320,325 1328.6296596948757,340.7964861140267 1311.3703403051243,340.7964861140267" fill="white" stroke="#34495e" stroke-width="2"/>
+<polyline points="1060,640 960,640" fill="none" stroke="#34495e" stroke-width="2"/>
+<polyline points="975.7964861140267,631.3703403051244 960,640 975.7964861140267,648.6296596948756" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="985" y="622" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">1</text>
+<polyline points="430,640 540,640" fill="none" stroke="#34495e" stroke-width="2" stroke-dasharray="8 6"/>
+<polygon points="540,640 524.2035138859733,648.6296596948756 524.2035138859733,631.3703403051244" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="40" y="150" width="440" height="240" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="40" y="150" width="440" height="76" fill="#eef3f7" stroke="#34495e" stroke-width="2"/>
+<text x="260.0" y="177" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#152536">«Client»  Vista</text>
+<text x="260.0" y="208" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#152536">Sistema</text>
+<text x="56" y="260" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">~ ventaFacade: VentaFacade</text>
+<text x="56" y="287" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">- invocadorComprobante: InvocadorComando</text>
+<polyline points="40,301 480,301" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="56" y="334" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">- btnPdfVentasActionPerformed(</text>
+<text x="56" y="361" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">    evt: ActionEvent): void</text>
+<rect x="600" y="150" width="430" height="220" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="600" y="150" width="430" height="76" fill="#eef3f7" stroke="#34495e" stroke-width="2"/>
+<text x="815.0" y="177" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#152536">«Invoker»  Controlador</text>
+<text x="815.0" y="208" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#152536">InvocadorComando</text>
+<text x="616" y="260" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">- comando: IComando</text>
+<polyline points="600,274 1030,274" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="616" y="307" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ setComando(comando: IComando): void</text>
+<text x="616" y="334" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ ejecutar(): boolean</text>
+<rect x="1140" y="150" width="420" height="175" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="1140" y="150" width="420" height="76" fill="#eef3f7" stroke="#34495e" stroke-width="2"/>
+<text x="1350.0" y="177" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#152536">«interface»  Interfaces</text>
+<text x="1350.0" y="208" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#152536">IComando</text>
+<polyline points="1140,270 1560,270" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="1156" y="303" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ ejecutar(): boolean</text>
+<rect x="1060" y="510" width="500" height="260" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="1060" y="510" width="500" height="76" fill="#eef3f7" stroke="#34495e" stroke-width="2"/>
+<text x="1310.0" y="537" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#152536">«ConcreteCommand»  Comando</text>
+<text x="1310.0" y="568" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#152536">ComandoGenerarComprobante</text>
+<text x="1076" y="620" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">- emisor: IEmisorComprobante {readOnly}</text>
+<text x="1076" y="647" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">- idVenta: int {readOnly}</text>
+<polyline points="1060,661 1560,661" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="1076" y="694" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ ComandoGenerarComprobante(</text>
+<text x="1076" y="721" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">    emisor: IEmisorComprobante, idVenta: int)</text>
+<text x="1076" y="748" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ ejecutar(): boolean</text>
+<rect x="540" y="550" width="420" height="175" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="540" y="550" width="420" height="76" fill="#eef3f7" stroke="#34495e" stroke-width="2"/>
+<text x="750.0" y="577" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#152536">«interface»  Interfaces</text>
+<text x="750.0" y="608" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#152536">IEmisorComprobante</text>
+<polyline points="540,670 960,670" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="556" y="703" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ imprimirComprobante(idVenta: int): boolean</text>
+<rect x="40" y="540" width="390" height="210" fill="white" stroke="#34495e" stroke-width="2"/>
+<rect x="40" y="540" width="390" height="76" fill="#eef3f7" stroke="#34495e" stroke-width="2"/>
+<text x="235.0" y="567" font-family="Arial,sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#152536">«Receiver»  Fachada</text>
+<text x="235.0" y="598" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#152536">VentaFacade</text>
+<polyline points="40,660 430,660" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="56" y="693" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">+ imprimirComprobante(</text>
+<text x="56" y="720" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">    idVenta: int): boolean</text>
+<text x="40" y="847" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#152536">Lectura del diagrama</text>
+<polyline points="40,890 135,890" fill="none" stroke="#34495e" stroke-width="2"/>
+<polyline points="119.2035138859733,898.6296596948756 135,890 119.2035138859733,881.3703403051244" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="155" y="894" font-family="Arial,sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#152536">Asociación navegable: referencia conservada por el objeto.</text>
+<polyline points="40,935 135,935" fill="none" stroke="#34495e" stroke-width="2" stroke-dasharray="8 6"/>
+<polygon points="135,935 119.2035138859733,943.6296596948756 119.2035138859733,926.3703403051244" fill="white" stroke="#34495e" stroke-width="2"/>
+<text x="155" y="939" font-family="Arial,sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#152536">Realización: la clase implementa el contrato de la interfaz.</text>
+<polyline points="40,980 135,980" fill="none" stroke="#34495e" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="119.2035138859733,988.6296596948756 135,980 119.2035138859733,971.3703403051244" fill="none" stroke="#34495e" stroke-width="2"/>
+<text x="155" y="984" font-family="Arial,sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#152536">Dependencia de creación. + público   - privado   ~ acceso de paquete.</text>
+<text x="860" y="893" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">Se omiten otros miembros de Sistema y VentaFacade.</text>
+<text x="860" y="928" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">Command solicita la acción; Facade coordina su ejecución.</text>
+<text x="860" y="963" font-family="Arial,sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#152536">El contrato del comando no incluye deshacer.</text>
+</svg>
