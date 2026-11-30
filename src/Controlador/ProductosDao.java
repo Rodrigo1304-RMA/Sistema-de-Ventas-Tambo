@@ -1,0 +1,280 @@
+
+package Controlador;
+
+import Conexion.Conexion;
+import Modelo.Config;
+import Modelo.Productos;
+import Modelo.Proveedor;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ProductosDao {
+    Connection con;
+    Conexion cn = new Conexion();
+    PreparedStatement ps;
+    ResultSet rs;   
+    
+        public boolean RegistrarProductos(Productos pro){ //este metodo se usara en el boton guardarproducto
+            String sql = "INSERT INTO productos (codigo, nombre, proveedor, stock, precio) VALUES (?,?,?,?,?)";
+            try {
+                con = cn.getConnection(); // conexion 
+                ps = con.prepareStatement(sql);
+                ps.setString(1, pro.getCodigo());
+                ps.setString(2, pro.getNombre());
+                ps.setInt(3, pro.getProveedor());
+                ps.setInt(4, pro.getStock());
+                ps.setDouble(5, pro.getPrecio());
+                ps.execute();// SE EJECUTA LA SENTENCIA SQL
+                return true; // INDICARA QUE EL NUEVO PRODUCTO FUE REGISTRADO EXITOSAMENTE
+            } catch (SQLException e) {
+                System.out.println(e.toString());
+                return false;
+            }
+        }
+public boolean existeCodigoProducto(String codigo) {
+    // Consulta SQL para CONTAR cuántos registros coinciden con el código proporcionado
+    String sql = "SELECT COUNT(*) FROM productos WHERE codigo = ?";
+    try {
+        con = cn.getConnection(); // Obtiene una conexión a la base de datos
+        ps = con.prepareStatement(sql); // Prepara la consulta SQL
+        ps.setString(1, codigo); // Establece el valor del parámetro en el código proporcionado
+        rs = ps.executeQuery(); // Ejecuta la consulta y obtiene un ResultSet
+
+        if (rs.next()) { // Si la consulta devuelve al menos una fila
+            int count = rs.getInt(1); // Obtiene el valor del primer (y único) campo del resultado
+            return count > 0; // Devuelve true si el código ya existe en la base de datos
+        } //ES DECIR, SI EL  recuento es mayor que 0 significa que el codigo ya existe en la base de datos y por ende devuelve true
+
+        return false; // Devuelve false si no se encontró ningún registro con el código proporcionado
+    } catch (SQLException e) {
+        System.out.println(e.toString()); // Imprime cualquier error de SQL que ocurra
+        return false; // Devuelve false en caso de error
+    } finally {
+        // Asegúrate de cerrar los recursos (ResultSet, PreparedStatement y Connection)
+        try {
+            if (rs != null) rs.close(); // Cierra el ResultSet
+            if (ps != null) ps.close(); // Cierra el PreparedStatement
+            if (con != null) con.close(); // Cierra la Connection
+        } catch (SQLException e) {
+            System.out.println(e.toString()); // Imprime cualquier error de SQL que ocurra al cerrar los recursos
+        }
+    }
+}
+
+
+    
+    public List ListarProductos(){ //METODO DE TIPO LISTA ARRAYLIST 
+       List<Productos> Listapro = new ArrayList();
+       String sql = "SELECT pr.id AS id_proveedor, pr.nombre AS nombre_proveedor, p.* FROM proveedor pr INNER JOIN "
+               + "productos p ON pr.id = p.proveedor ORDER BY p.id DESC";
+       try {
+           con = cn.getConnection();
+           ps = con.prepareStatement(sql);
+           rs = ps.executeQuery();
+           while (rs.next()) {               
+               Productos pro = new Productos();
+               pro.setId(rs.getInt("id"));
+               pro.setCodigo(rs.getString("codigo"));
+               pro.setNombre(rs.getString("nombre"));
+               pro.setProveedor(rs.getInt("id_proveedor"));
+               pro.setProveedorPro(rs.getString("nombre_proveedor"));
+               pro.setStock(rs.getInt("stock"));
+               pro.setPrecio(rs.getDouble("precio"));
+               Listapro.add(pro); //del objeto producto que se asignaron sus variables se le agrega a la lista
+           }
+       } catch (SQLException e) {
+           System.out.println(e.toString());
+       }
+       return Listapro; //retorna una ListaPro que almacena Objetos de tipo producto con sus respectivos atributos
+   }
+    
+    public boolean EliminarProductos(int id){
+       String sql = "DELETE FROM productos WHERE id = ?";
+       try {
+           ps = con.prepareStatement(sql);
+           ps.setInt(1, id);
+           ps.execute();
+           return true;
+       } catch (SQLException e) {
+           System.out.println(e.toString());
+           return false;
+       }finally{
+           try {
+               con.close();
+           } catch (SQLException ex) {
+               System.out.println(ex.toString());
+           }
+       }
+   }
+    
+    public boolean ModificarProductos(Productos pro){
+       String sql = "UPDATE productos SET codigo=?, nombre=?, proveedor=?, stock=?, precio=? WHERE id=?";
+       try {
+           ps = con.prepareStatement(sql);
+           ps.setString(1, pro.getCodigo());
+           ps.setString(2, pro.getNombre());
+           ps.setInt(3, pro.getProveedor());
+           ps.setInt(4, pro.getStock());
+           ps.setDouble(5, pro.getPrecio());
+           ps.setInt(6, pro.getId());
+           ps.execute();
+           return true;
+       } catch (SQLException e) {
+           System.out.println(e.toString());
+           return false;
+       }finally{
+           try {
+               con.close();
+           } catch (SQLException e) {
+               System.out.println(e.toString());
+           }
+       }
+   }
+    
+    public Productos BuscarPro(String cod){
+        Productos producto = new Productos();
+        String sql = "SELECT * FROM productos WHERE codigo = ?";
+        try {
+            con = cn.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setString(1, cod);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                producto.setId(rs.getInt("id"));
+                producto.setNombre(rs.getString("nombre"));
+                producto.setPrecio(rs.getDouble("precio"));
+                producto.setStock(rs.getInt("stock"));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+        }
+        return producto;
+    }
+    public Productos BuscarId(int id){
+        Productos pro = new Productos();
+        String sql = "SELECT pr.id AS id_proveedor, pr.nombre AS nombre_proveedor, p.* FROM proveedor pr INNER JOIN productos p ON p.proveedor = pr.id WHERE p.id = ?";
+        try {
+            con = cn.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setInt(1, id);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                pro.setId(rs.getInt("id"));
+                pro.setCodigo(rs.getString("codigo"));
+                pro.setNombre(rs.getString("nombre"));
+                pro.setProveedor(rs.getInt("proveedor"));
+                pro.setProveedorPro(rs.getString("nombre_proveedor"));
+                pro.setStock(rs.getInt("stock"));
+                pro.setPrecio(rs.getDouble("precio"));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+        }
+        return pro;
+    }
+    public Proveedor BuscarProveedor(String nombre){ //ESTE METODO SERA UTILIZADO PARA
+        Proveedor pr = new Proveedor(); //BUSCAR Y OBTENER INFORMACION DEL PROVEEDOR SELECCIONADO
+        String sql = "SELECT * FROM proveedor WHERE nombre = ?"; // EN UN COMPONENTE DE SELECCION
+        try { // DEL COMBOBOX PROVEEDOR
+            con = cn.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setString(1, nombre);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                pr.setId(rs.getInt("id"));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+        }
+        return pr;
+    }
+    public Config BuscarDatos() {
+    Config conf = new Config(); // Se crea un nuevo objeto "Config"
+    String sql = "SELECT * FROM config";
+    try {
+        con = cn.getConnection(); // Se obtiene una conexión a la base de datos
+        ps = con.prepareStatement(sql); // Se prepara la consulta SQL
+        rs = ps.executeQuery(); // Se ejecuta la consulta y se obtiene un ResultSet
+
+        if (rs.next()) { // Si la consulta devuelve al menos un resultado
+            // Se establecen los valores de la instancia Config con los datos obtenidos de la base de datos
+            conf.setId(rs.getInt("id"));
+            conf.setRuc(rs.getString("ruc"));
+            conf.setNombre(rs.getString("nombre"));
+            conf.setTelefono(rs.getString("telefono"));
+            conf.setDireccion(rs.getString("direccion"));
+            conf.setMensaje(rs.getString("mensaje"));
+        }
+    } catch (SQLException e) {
+        System.out.println(e.toString()); // Se imprime cualquier error de SQL que ocurra
+    }
+    return conf; // Se devuelve el objeto Config lleno con los datos de la base de datos
+}
+
+    
+    public boolean ModificarDatos(Config conf){ //se usa en la parte de Datos de la empresa (modificar)
+       String sql = "UPDATE config SET ruc=?, nombre=?, telefono=?, direccion=?, mensaje=? WHERE id=?";
+       try {
+           ps = con.prepareStatement(sql);
+           ps.setString(1, conf.getRuc());
+           ps.setString(2, conf.getNombre());
+           ps.setString(3, conf.getTelefono());
+           ps.setString(4, conf.getDireccion());
+           ps.setString(5, conf.getMensaje());
+           ps.setInt(6, conf.getId());
+           ps.execute();
+           return true;
+       } catch (SQLException e) {
+           System.out.println(e.toString());
+           return false;
+       }finally{
+           try {
+               con.close();
+           } catch (SQLException e) {
+               System.out.println(e.toString());
+           }
+       }
+   }
+
+    
+    ArrayList<Productos>lista; //aqui solo se crea una variable de tipo Lista que solo acepta Instancias de Productos
+    //similar a constructor
+public ProductosDao (){
+lista=new ArrayList();
+}
+    
+public void AgregarProductos(Productos p){
+    lista.add(p);
+}
+
+
+public Productos BuscarPorNombre(String nombre){
+    Productos producto = new Productos();
+    String sql = "SELECT * FROM productos WHERE nombre = ?";
+    try {
+        con = cn.getConnection();
+        ps = con.prepareStatement(sql);
+        ps.setString(1, nombre);
+        rs = ps.executeQuery();
+        if (rs.next()) {
+            producto.setId(rs.getInt("id"));
+            producto.setCodigo(rs.getString("codigo")); // Corregir aquí
+            producto.setNombre(rs.getString("nombre"));
+            producto.setPrecio(rs.getDouble("precio"));
+            producto.setStock(rs.getInt("stock"));
+        }
+    } catch (SQLException e) {
+        System.out.println(e.toString());
+    }
+    return producto;
+}
+
+
+
+    
+    
+}
