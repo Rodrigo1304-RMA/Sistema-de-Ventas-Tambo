@@ -12,24 +12,26 @@ import java.util.List;
 
 public class ProveedorDao {
     Connection con;
-    Conexion cn = new Conexion();
+    // Antes: Conexion cn = new Conexion();
+    Conexion cn = Conexion.getInstancia();
     PreparedStatement ps;
     ResultSet rs;
+
     public boolean RegistrarProveedor(Proveedor pr){
         String sql = "INSERT INTO proveedor(ruc, nombre, telefono, direccion) VALUES (?,?,?,?)";
         try {
-           con = cn.getConnection();
-           ps = con.prepareStatement(sql);
-           ps.setString(1, pr.getRuc());
-           ps.setString(2, pr.getNombre());
-           ps.setString(3, pr.getTelefono());
-           ps.setString(4, pr.getDireccion());
-           ps.execute();
-           return true;
+            con = cn.getConnection();
+            ps = con.prepareStatement(sql);
+            ps.setString(1, pr.getRuc());
+            ps.setString(2, pr.getNombre());
+            ps.setString(3, pr.getTelefono());
+            ps.setString(4, pr.getDireccion());
+            ps.execute();
+            return true;
         } catch (SQLException e) {
             System.out.println(e.toString());
             return false;
-        }finally{
+        } finally {
             try {
                 con.close();
             } catch (SQLException e) {
@@ -37,16 +39,16 @@ public class ProveedorDao {
             }
         }
     }
-    
+
     public List ListarProveedor(){
         List<Proveedor> Listapr = new ArrayList();
-        String sql = "SELECT * FROM proveedor"; // consulta
+        String sql = "SELECT * FROM proveedor";
         try {
             con = cn.getConnection();
             ps = con.prepareStatement(sql);
-            rs = ps.executeQuery(); // ejecutar consulta
-            while (rs.next()) {     // RECORRE CADA FILA DEL CONJUNTO DE RESULTADOS Y CREA UN OBJETO "PROVEEDOR"
-                Proveedor pr = new Proveedor(); //PARA CADA FILA
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                Proveedor pr = new Proveedor();
                 pr.setId(rs.getInt("id"));
                 pr.setRuc(rs.getString("ruc"));
                 pr.setNombre(rs.getString("nombre"));
@@ -54,25 +56,24 @@ public class ProveedorDao {
                 pr.setDireccion(rs.getString("direccion"));
                 Listapr.add(pr);
             }
-            
-        } catch (SQLException e) { //ESTO ES EL MANEJO DE EXEPCIONES
+        } catch (SQLException e) {
             System.out.println(e.toString());
         }
-        return Listapr; // RETORNO DE LA LISTA
+        return Listapr;
     }
-    
+
     public boolean EliminarProveedor(int id){
         String sql = "DELETE FROM proveedor WHERE id = ? ";
         try {
-            con = cn.getConnection();//establece la conexion con la base de datos
-            ps = con.prepareStatement(sql); // prepara la sentencia SQL CON EL VALOR DEL PARAMETRO ID
+            con = cn.getConnection();
+            ps = con.prepareStatement(sql);
             ps.setInt(1, id);
-            ps.execute();// ejecuta la consulta QUERY
-            return true; //si todo se ejecuto correctamente el metodo devuelve true para indicar la eliminacino exitosa
+            ps.execute();
+            return true;
         } catch (SQLException e) {
             System.out.println(e.toString());
             return false;
-        }finally{//cierre de la conexion de base de datos
+        } finally {
             try {
                 con.close();
             } catch (SQLException e) {
@@ -80,7 +81,7 @@ public class ProveedorDao {
             }
         }
     }
-    
+
     public boolean ModificarProveedor(Proveedor pr){
         String sql = "UPDATE proveedor SET ruc=?, nombre=?, telefono=?, direccion=? WHERE id=?";
         try {
@@ -96,7 +97,7 @@ public class ProveedorDao {
         } catch (SQLException e) {
             System.out.println(e.toString());
             return false;
-        }finally{
+        } finally {
             try {
                 con.close();
             } catch (SQLException e) {
