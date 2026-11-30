@@ -1,0 +1,44 @@
+@startuml
+title Command en la reimpresión de comprobantes
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+left to right direction
+class "Vista.Sistema" as Sistema <<Client>> {
+ ~ventaFacade: VentaFacade
+ -invocadorComprobante: InvocadorComando
+ -btnPdfVentasActionPerformed(evt: ActionEvent): void
+}
+class "Controlador.InvocadorComando" as Invocador <<Invoker>> {
+ -comando: IComando
+ +setComando(comando: IComando): void
+ +ejecutar(): boolean
+}
+interface "Interfaces.IComando" as IComando {
+ +ejecutar(): boolean
+}
+class "Comando.ComandoGenerarComprobante" as Comando <<ConcreteCommand>> {
+ -emisor: IEmisorComprobante {readOnly}
+ -idVenta: int {readOnly}
+ +ComandoGenerarComprobante(emisor: IEmisorComprobante, idVenta: int)
+ +ejecutar(): boolean
+}
+interface "Interfaces.IEmisorComprobante" as Emisor {
+ +imprimirComprobante(idVenta: int): boolean
+}
+class "Fachada.VentaFacade" as Facade <<Receiver>> {
+ +imprimirComprobante(idVenta: int): boolean
+}
+Sistema --> "1" Invocador : invocadorComprobante
+Sistema --> "1" Facade : ventaFacade
+Sistema ..> Comando : <<create>>
+Invocador --> "0..1" IComando : comando
+Comando ..|> IComando
+Comando --> "1" Emisor : emisor
+Facade ..|> Emisor
+note bottom of Facade
+ Otros miembros omitidos.
+ La fachada conserva la consulta
+ y generación del comprobante.
+end note
+@enduml

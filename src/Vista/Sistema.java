@@ -2,6 +2,8 @@
 package Vista;
 
 import Fachada.VentaFacade;
+import Comando.ComandoGenerarComprobante;
+import Controlador.InvocadorComando;
 import Modelo.Cliente;
 import Controlador.ClienteDao;
 import Modelo.Combo;
@@ -50,6 +52,7 @@ public final class Sistema extends javax.swing.JFrame {
     Venta v = new Venta();
     VentaDao Vdao = new VentaDao();
     VentaFacade ventaFacade = new VentaFacade();
+    private final InvocadorComando invocadorComprobante = new InvocadorComando();
     Detalle Dv = new Detalle();
     Config conf = new Config();
     Eventos event = new Eventos();
@@ -1435,18 +1438,52 @@ public Sistema() {
     }//GEN-LAST:event_btnActualizarConfigActionPerformed
 
     private void btnPdfVentasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPdfVentasActionPerformed
-       //Boton que devuelve un pdf mediante el id de la venta
-        if(txtIdVenta.getText().equals("")){
-            JOptionPane.showMessageDialog(null, "Selecciona una fila");
-        }else{
-            ventaFacade.imprimirComprobante(Integer.parseInt(txtIdVenta.getText()));
+        int filaSeleccionada = TableVentas.getSelectedRow();
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una venta de la tabla para reimprimir su comprobante.",
+                    "Reimpresión de comprobante", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int idVenta;
+        try {
+            int filaModelo = TableVentas.convertRowIndexToModel(filaSeleccionada);
+            Object valorId = TableVentas.getModel().getValueAt(filaModelo, 0);
+            idVenta = Integer.parseInt(valorId == null ? "" : valorId.toString().trim());
+            if (idVenta <= 0) {
+                throw new NumberFormatException("Identificador no positivo");
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "La venta seleccionada no tiene un identificador válido.",
+                    "Reimpresión de comprobante", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            invocadorComprobante.setComando(new ComandoGenerarComprobante(ventaFacade, idVenta));
+            if (!invocadorComprobante.ejecutar()) {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo generar el comprobante. Verifica la conexión a MySQL y el acceso al archivo PDF.",
+                        "Error al generar comprobante", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (RuntimeException ex) {
+            java.util.logging.Logger.getLogger(Sistema.class.getName()).log(
+                    java.util.logging.Level.SEVERE, "Error al reimprimir la venta " + idVenta, ex);
+            JOptionPane.showMessageDialog(this,
+                    "Ocurrió un error al reimprimir el comprobante. Revisa el detalle en la ventana de salida.",
+                    "Error al generar comprobante", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnPdfVentasActionPerformed
 
     private void TableVentasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TableVentasMouseClicked
-        // TODO add your handling code here:
         int fila = TableVentas.rowAtPoint(evt.getPoint());
-        txtIdVenta.setText(TableVentas.getValueAt(fila, 0).toString());
+        if (fila < 0) {
+            TableVentas.clearSelection();
+            txtIdVenta.setText("");
+            return;
+        }
+        Object valorId = TableVentas.getValueAt(fila, 0);
+        txtIdVenta.setText(valorId == null ? "" : valorId.toString());
     }//GEN-LAST:event_TableVentasMouseClicked
 
     private void btnNuevoProActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoProActionPerformed
