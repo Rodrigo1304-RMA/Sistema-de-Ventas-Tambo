@@ -14,8 +14,9 @@ public class LoginDAO {
     Connection con;
     PreparedStatement ps;
     ResultSet rs;
-    Conexion cn = new Conexion();
-    
+    // Antes: Conexion cn = new Conexion();
+    Conexion cn = Conexion.getInstancia();
+
     public login log(String correo, String pass){
         login l = new login();
         String sql = "SELECT * FROM usuarios WHERE correo = ? AND pass = ?";
@@ -24,21 +25,20 @@ public class LoginDAO {
             ps = con.prepareStatement(sql);
             ps.setString(1, correo);
             ps.setString(2, pass);
-            rs= ps.executeQuery();
+            rs = ps.executeQuery();
             if (rs.next()) {
                 l.setId(rs.getInt("id"));
                 l.setNombre(rs.getString("nombre"));
                 l.setCorreo(rs.getString("correo"));
                 l.setPass(rs.getString("pass"));
                 l.setRol(rs.getString("rol"));
-                
             }
         } catch (SQLException e) {
             System.out.println(e.toString());
         }
         return l;
     }
-    
+
     public boolean Registrar(login reg){
         String sql = "INSERT INTO usuarios (nombre, correo, pass, rol) VALUES (?,?,?,?)";
         try {
@@ -55,44 +55,45 @@ public class LoginDAO {
             return false;
         }
     }
-    
+
     public boolean EliminarUsuario(int id){
-       String sql = "DELETE FROM usuarios WHERE id = ?";
-       try {
-           ps = con.prepareStatement(sql);
-           ps.setInt(1, id);
-           ps.execute();
-           return true;
-       } catch (SQLException e) {
-           System.out.println(e.toString());
-           return false;
-       }finally{
-           try {
-               con.close();
-           } catch (SQLException ex) {
-               System.out.println(ex.toString());
-           }
-       }
-   }
-    
+        String sql = "DELETE FROM usuarios WHERE id = ?";
+        try {
+            con = cn.getConnection(); // antes faltaba abrir la conexión (con era null)
+            ps = con.prepareStatement(sql);
+            ps.setInt(1, id);
+            ps.execute();
+            return true;
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+            return false;
+        } finally {
+            try {
+                if (con != null) con.close();
+            } catch (SQLException ex) {
+                System.out.println(ex.toString());
+            }
+        }
+    }
+
     public List ListarUsuarios(){
-       List<login> Lista = new ArrayList();
-       String sql = "SELECT * FROM usuarios";
-       try {
-           con = cn.getConnection();
-           ps = con.prepareStatement(sql);
-           rs = ps.executeQuery();
-           while (rs.next()) {               
-               login lg = new login();
-               lg.setId(rs.getInt("id"));
-               lg.setNombre(rs.getString("nombre"));
-               lg.setCorreo(rs.getString("correo"));
-               lg.setRol(rs.getString("rol"));
-               Lista.add(lg);
-           }
-       } catch (SQLException e) {
-           System.out.println(e.toString());
-       }
-       return Lista;
-   }
+        List<login> Lista = new ArrayList();
+        String sql = "SELECT * FROM usuarios";
+        try {
+            con = cn.getConnection();
+            ps = con.prepareStatement(sql);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                login lg = new login();
+                lg.setId(rs.getInt("id"));
+                lg.setNombre(rs.getString("nombre"));
+                lg.setCorreo(rs.getString("correo"));
+                lg.setRol(rs.getString("rol"));
+                Lista.add(lg);
+            }
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+        }
+        return Lista;
+    }
 }
